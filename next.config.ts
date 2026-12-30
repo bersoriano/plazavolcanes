@@ -48,21 +48,12 @@ const localMedia = remotePatterns.some((pattern) =>
   ["127.0.0.1", "localhost", "[::1]"].includes(pattern.hostname),
 );
 
-// Blog posts are read from disk at request time; ship them with these routes.
-const posts = ["./content/posts/**/*.mdx"];
-
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // PostHog's API paths end in "/" and reach it through /ingest (proxy.ts);
   // Next's own slash redirect would answer each call with a 308. proxy.ts
   // keeps the /path/ → /path redirect for every page.
   skipTrailingSlashRedirect: true,
-  outputFileTracingIncludes: {
-    "/": posts,
-    "/blog": posts,
-    "/blog/**": posts,
-    "/sitemap.xml": posts,
-  },
   experimental: {
     serverActions: {
       bodySizeLimit: "12mb",

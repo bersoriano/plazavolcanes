@@ -59,3 +59,9 @@ next-env.d.ts
 
 # vitest caches nested node_modules
 node_modules/
+
+# Cloudflare and generated blog modules
+/.open-next/
+/.wrangler/
+/.generated/
+.dev.vars*
