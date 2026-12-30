@@ -28,6 +28,15 @@ afterEach(() => {
 });
 
 describe("proxy", () => {
+  it("redirects www to the apex without losing auth callback parameters", async () => {
+    const { proxy } = await load();
+    const response = await proxy(new NextRequest("https://www.plazavolcanes.com/auth/confirm?token_hash=example&type=signup"));
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(`${SITE}/auth/confirm?token_hash=example&type=signup`);
+    expect(updateSession).not.toHaveBeenCalled();
+  });
+
   it("sends PostHog calls to PostHog without the site's cookies or Referer, and skips the session refresh", async () => {
     const { proxy } = await load();
     const response = await proxy(request("/ingest/i/v0/e/?compression=gzip-js", {

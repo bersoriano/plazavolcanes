@@ -7,6 +7,16 @@ import { updateSession } from "@/lib/supabase/proxy";
 const region = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
 
 export async function proxy(request: NextRequest) {
+  // Vercel used to own this redirect. Keep auth tokens, paths and queries
+  // intact when the same domains are served directly by Cloudflare.
+  if (request.nextUrl.hostname === "www.plazavolcanes.com") {
+    const canonical = new URL(request.url);
+    canonical.protocol = "https:";
+    canonical.hostname = "plazavolcanes.com";
+    canonical.port = "";
+    return NextResponse.redirect(canonical, 308);
+  }
+
   const { pathname, search } = request.nextUrl;
 
   // PostHog first, and nothing else for it: no session refresh, no redirect,

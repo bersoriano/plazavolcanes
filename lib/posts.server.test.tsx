@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { POSTS_DIR } from "@/lib/posts";
-import { POSTS_ROOT, compilePost, getPost, getPosts } from "@/lib/posts.server";
+import { POSTS_ROOT } from "@/lib/posts.dev.server";
+import { compilePost, getPost, getPosts } from "@/lib/posts.server";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -67,13 +68,21 @@ describe("compilePost", () => {
     expect(html).toContain("Volver a la referencia 1");
   });
 
-  it("reuses the compiled post in production", async () => {
+  it("serves precompiled published posts in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
 
-    const first = await compilePost(post("una-vez", "Primera versión."));
-    const second = await compilePost(post("una-vez", "Segunda versión."));
+    const published = await getPost("tienda-propia-o-mercado-libre");
+    expect(published).not.toBeNull();
+    const First = await compilePost(published!);
+    const second = await compilePost(published!);
 
-    expect(second).toBe(first);
+    expect(second).toBe(First);
+    expect(renderToStaticMarkup(<First />)).toContain("<h2");
+  });
+
+  it("refuses posts missing from the production build", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    await expect(compilePost(post("unbundled", "Missing."))).rejects.toThrow("not compiled during build");
   });
 
   it("recompiles on every request in development, so edits show on reload", async () => {

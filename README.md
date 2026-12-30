@@ -11,7 +11,7 @@ Marketplace en español para descubrir productos de tiendas independientes. Cada
 
 ## Configuración
 
-Requisitos: Node.js 20 o superior, npm y un proyecto de Supabase.
+Requisitos: Node.js 22.18 o superior, npm y un proyecto de Supabase.
 
 ```bash
 npm install
@@ -85,7 +85,7 @@ verificación](docs/posthog-analytics.md).
 
 También es opcional. Comparte el código y las reglas con PostHog y se activa con el ID de
 medición de GA4 y solo envía datos desde el host de `NEXT_PUBLIC_SITE_URL`
-(nunca desde `localhost` ni las vistas previas de Vercel):
+(nunca desde `localhost` ni las vistas previas de Cloudflare):
 
 ```dotenv
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
@@ -102,7 +102,7 @@ Consulta [eventos, privacidad y pasos en GA4](docs/google-analytics.md).
 
 El sitio vive en [plazavolcanes.com](https://plazavolcanes.com).
 
-1. En Vercel define `NEXT_PUBLIC_SITE_URL=https://plazavolcanes.com` y vuelve a desplegar: las variables `NEXT_PUBLIC_*` se incrustan durante el build, así que un cambio no surte efecto hasta el siguiente despliegue.
+1. En Cloudflare Workers configura las variables de compilación indicadas en [la guía de despliegue](docs/cloudflare-deployment.md). `NEXT_PUBLIC_SITE_URL=https://plazavolcanes.com` debe existir durante el build; las variables `NEXT_PUBLIC_*` quedan incrustadas y requieren un nuevo despliegue si cambian.
 2. En **Authentication → URL Configuration** de Supabase define `https://plazavolcanes.com` como Site URL y agrega `https://plazavolcanes.com/auth/confirm` a Redirect URLs, conservando las entradas de desarrollo y de vistas previas.
 3. Revisa `docs/auth-url-configuration.md` antes de cambiar de dominio: cada ajuste falla en silencio.
 
@@ -128,7 +128,7 @@ npx supabase test db
 
 ## Blog
 
-Las publicaciones son archivos MDX en `content/posts/<slug>.mdx`; no pasan por la base de datos. Publicar es hacer commit y desplegar.
+Las publicaciones son archivos MDX en `content/posts/<slug>.mdx`; no pasan por la base de datos. El build compila las publicaciones aprobadas a módulos de JavaScript; Workers no lee archivos ni evalúa MDX durante las peticiones. Publicar es hacer commit y desplegar. En desarrollo se conserva la lectura desde disco para ver cambios al recargar.
 
 - Copia `content/posts/example-post.mdx`, que muestra el formato y se queda como borrador. Con Claude Code, `/new-post <tema>` redacta un borrador.
 - Frontmatter: `title`, `description`, `date` (AAAA-MM-DD) y `draft`; opcionales `seoTitle` y `updated`. Los borradores solo se ven con `npm run dev`. Pon `draft: false` para publicar.

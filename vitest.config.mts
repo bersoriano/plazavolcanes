@@ -18,6 +18,7 @@ export default defineConfig({
       // Matched at any depth: a git worktree checked out inside the repo brings
       // its own node_modules, and dependencies ship their own test suites.
       "**/node_modules/**",
+      "**/.open-next/**",
       // Playwright owns tests/e2e. Its spec files match the default include
       // pattern, and calling test() outside a Playwright runner throws.
       "**/tests/e2e/**",
