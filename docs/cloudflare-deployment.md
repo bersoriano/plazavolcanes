@@ -61,16 +61,38 @@ that function's existing secrets and scheduled dispatch unchanged.
 
 ## Cutover and rollback
 
-First verify the Worker on its `workers.dev` URL: home, catalog, a product,
-blog articles, images, login redirects, legal pages, sitemap and analytics
-proxy. Then attach `plazavolcanes.com` and `www.plazavolcanes.com` as custom
-domains and replace the old Vercel DNS targets. Preserve mail and verification
-records. Verify both hosts over HTTPS before disconnecting Vercel's Git deploys.
+Cutover completed on 2026-12-31 UTC. Worker `plazavolcanes` serves both
+`plazavolcanes.com` and `www.plazavolcanes.com`; `wrangler.jsonc` declares
+both custom domains so future deployments preserve this configuration.
+The preview origin is `https://plazavolcanes.bersoriano.workers.dev`.
+Namecheap remains the registrar. Cloudflare continues to manage DNS and now
+hosts the application. Existing mail, SPF and DKIM records were retained.
 
-Keep the previous Vercel deployment available during cutover. Rollback means
-restoring the recorded previous DNS targets and reconnecting Vercel if needed.
-Do not delete the Vercel project until the new deployment has been accepted.
+Vercel's Git connection was removed after production verification. Its project
+and last deployment remain available for rollback; new commits deploy through
+Cloudflare Workers Builds.
+
+Browser checks verified the deployed home, store, published blog, optimized
+images, robots and sign-in redirect. The live `www` blog URL redirected to the
+apex while preserving its path and query. The local production Worker also
+passed sitemap, draft 404, legal, Open Graph and analytics proxy checks.
+Authenticated account mutations and email delivery were not exercised.
+Python HTTP probes received Cloudflare edge error 1010, so live application
+verification used the browser without changing security settings.
+
+Rollback targets, recorded before replacement:
+
+```text
+plazavolcanes.com      A      76.76.21.21          DNS only, TTL Auto
+www.plazavolcanes.com  CNAME  cname.vercel-dns.com DNS only, TTL Auto
+```
+
+To roll back, first remove the custom-domain declarations from the deployment
+configuration and stop Cloudflare deployments from reattaching them. Detach the
+two Worker custom domains, restore the records above, and reconnect Vercel Git
+if further builds are required. Existing Supabase data needs no migration.
 
 Sources: [OpenNext setup](https://opennext.js.org/cloudflare/get-started),
 [cache behavior](https://opennext.js.org/cloudflare/caching),
-[image optimization](https://opennext.js.org/cloudflare/howtos/image).
+[image optimization](https://opennext.js.org/cloudflare/howtos/image),
+[custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).

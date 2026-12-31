@@ -6,52 +6,27 @@ to matter. Delete an entry once it is done.
 
 Background for all of it: `docs/auth-url-configuration.md`.
 
-## 1. The preview wildcard names the wrong slug
+## 1. Preview authentication after the Cloudflare migration
 
-**Trigger:** the next time you want to register or sign in on a preview deploy.
+Cloudflare now serves production and previews; Vercel Git deployments are
+disconnected. Do not apply the old Vercel wildcard recommendation. Production
+keeps `https://plazavolcanes.com` and its existing callbacks. If authentication
+is needed on a preview, review the exact intended preview callback and query
+patterns against `docs/auth-url-configuration.md`, preferably using a dedicated
+test Auth environment. No hosted Auth allowlist was changed during migration.
 
-Authentication → URL Configuration → Redirect URLs currently holds
+## 2. Hosting and DNS cutover completed
 
-```
-https://*-plazavolcanes.vercel.app/**
-```
+On 2026-12-31 UTC, the old apex A and www CNAME records were replaced by
+Cloudflare Worker custom domains. Both hosts now serve Worker `plazavolcanes`;
+www redirects to the apex. Mail and verification records remain unchanged.
+Vercel's Git connection is disconnected, and its last deployment is retained
+for rollback. Current configuration and recorded rollback targets live in
+[the Cloudflare deployment guide](cloudflare-deployment.md).
 
-which matches no hostname that exists. Vercel serves previews from the **team**
-slug, not the project name:
-
-```
-plazavolcanes-2b5ra75x4-brilliantai.vercel.app
-plazavolcanes-git-main-brilliantai.vercel.app
-```
-
-Replace the entry with
-
-```
-https://*-brilliantai.vercel.app/**
-```
-
-Until then a preview deploy's sign-up falls back to the production Site URL, so
-the confirmation link leaves the preview you were testing. Production is not
-affected — it matches the exact entry above it in the list.
-
-## 2. Vercel wants newer DNS record targets
-
-**Trigger:** before Vercel retires the current targets. No deadline announced.
-
-Both rows on Project → Settings → Domains carry a **DNS Change Recommended**
-badge. Nothing is broken: apex and `www` both answer 200 with a valid
-certificate. Cloudflare currently holds
-
-```
-plazavolcanes.com      A     76.76.21.21
-www.plazavolcanes.com  CNAME cname.vercel-dns.com
-```
-
-Open **View DNS configuration** on each row, copy the values Vercel prints —
-do not reuse the ones above, they are what is there now — and edit the two
-records in Cloudflare. Keep both **grey cloud / DNS-only**: Cloudflare is
-nameservers only here, and proxying would put a second CDN in front of Vercel.
-Press **Refresh** on the row afterwards; the badge clears within a TTL or two.
+The Auth notes below are historical observations, not a current audit of hosted
+settings. Follow `docs/auth-url-configuration.md` and verify actual dashboard
+state before making any Auth or SMTP changes.
 
 ## 3. Confirmation email needs custom SMTP before it can be switched on
 
